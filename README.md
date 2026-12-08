@@ -8,7 +8,7 @@ Generate random words to add a touch of whimsy to your code.
 
 `npm install whimsy`
 
-Whimsy needs Node 20.19 or later. It's an ES module, and on those versions `require` works too:
+Whimsy needs Node 22.12 or later. It's an ES module, and on those versions `require` works too:
 
 ```js
 import whimsy from 'whimsy';

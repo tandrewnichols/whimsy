@@ -27,7 +27,7 @@ describe('a part of speech as a function', () => {
       const words = whimsy[part]({ count: 2, filters: [ { name: 'capitalize' } ] });
 
       expect(words).toHaveLength(2);
-      words.forEach((word) => expect(lists[part]).toContain(word[0].toLowerCase() + word.slice(1)));
+      words.forEach((word) => expect(lists[part].map(upperFirst)).toContain(word));
     });
 
     it('applies filters', () => {
@@ -35,7 +35,7 @@ describe('a part of speech as a function', () => {
       const word = whimsy[part]({ filters: [ { name: 'capitalize' }, { name: 'startsWith', params: [ letter ] } ] });
 
       expect(word[0]).toBe(letter.toUpperCase());
-      expect(lists[part]).toContain(word.toLowerCase());
+      expect(lists[part].map(upperFirst)).toContain(word);
     });
   });
 

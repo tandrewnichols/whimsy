@@ -138,6 +138,18 @@ describe('whimsy(template)', () => {
       expect(capitalized).toBe(upperFirst(word));
     });
 
+    it.each([
+      ['owl', 'an owl'],
+      ['unicorn', 'a unicorn'],
+      ['hour', 'an hour'],
+    ])('article: %s → %s', (word, expected) => {
+      expect(whimsy(`{{ noun | include("${word}") | matching("^${word}$") | article }}`)).toBe(expected);
+    });
+
+    it('article works after other filters', () => {
+      expect(whimsy('{{ noun | include("owl") | matching("^owl$") | capitalize | article }}')).toBe('an Owl');
+    });
+
     it('capitalize only changes the first letter', () => {
       expect(whimsy('{{ noun | exclude(["fire"]) | include("iPod") | matching("^iPod$") | capitalize }}')).toBe('IPod');
     });

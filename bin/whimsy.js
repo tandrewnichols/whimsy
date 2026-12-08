@@ -1,48 +1,55 @@
 #!/usr/bin/env node
 
-var program = module.exports = require('commander');
-var cli = require('../lib/cli');
-var whimsy = require('../lib/whimsy');
-var words = require('../lib/words');
-var lists = words.get();
-var a = require('indefinite');
-var _ = require('lodash');
+import { Command } from 'commander';
+import isPlainObject from 'lodash/isPlainObject.js';
+import indefinite from 'indefinite';
+import * as cli from '../lib/cli.js';
+import whimsy from '../lib/whimsy.js';
+import { get as getLists } from '../lib/words.js';
+import pkg from '../package.json' with { type: 'json' };
 
-program.version = require('../package').version;
-program.name = 'whimsy';
-program.setMaxListeners(20);
+const lists = getLists();
+const toNumber = (value) => Number(value);
+
+// `whimsy "The {{ noun }}"` fills a template. Subcommands below handle everything else.
+// Positional options keep this -c separate from each subcommand's own -c.
+const program = new Command()
+  .name('whimsy')
+  .version(pkg.version)
+  .enablePositionalOptions()
+  .argument('[template]', 'A sentence with {{ part of speech }} slots to fill')
+  .option('-c, --count <count>', 'Generate multiple instances', toNumber)
+  .action((template, options) => {
+    if (template === undefined) {
+      program.help();
+    }
+
+    cli.print(whimsy(template, options.count));
+  });
 
 program
   .command('add <type> <words...>')
   .description('Add a new word to the list of words')
-  .action(cli.add);
+  .action((type, words) => cli.add(type, words));
 
 program
   .command('remove <type> <words...>')
   .alias('rm')
   .description('Remove a word from the list of words')
-  .action(cli.remove);
- 
-_.each(lists, function(val, key) {
-  var command = _.isPlainObject(val) ? key + ' [type]' : key;
-  program.command(command)
-    .description('Generate ' + a(key))
-    .option('-c, --count [count]', 'Generate multiple instances', Number)
-    .option('-f, --filter [filter]', 'Apply a transformation to the word', cli.collectFilters)
-    .action(cli.writeResult(whimsy[key]));
-});
+  .action((type, words) => cli.remove(type, words));
 
-// Only add this command if the arguments to the script don't match any
-// of the commands above so that this command doesn't overwrite the
-// more specific "count" options above.
-if (process.argv[1].split('/').pop().indexOf('whimsy') > -1 && _.pluck(program.commands, '_name').indexOf(process.argv[2]) === -1) {
+// One command per part of speech: `whimsy noun`, `whimsy pronoun personal`, …
+for (const [ key, val ] of Object.entries(lists)) {
+  const command = isPlainObject(val) ? `${key} [type]` : key;
+
   program
-    .option('-c, --count [count]', 'Generate multiple instances', Number)
-    .command('*')
-    .description('Generate a sentence of interpolation')
-    .action(function(pattern, options) {
-      cli.writeResult(whimsy)(pattern, options.parent.count);
-    });
+    .command(command)
+    .description(`Generate ${indefinite(key)}`)
+    .option('-c, --count <count>', 'Generate multiple instances', toNumber)
+    .option('-f, --filter <filter>', 'Apply a transformation to the word', cli.collectFilters, [])
+    .action(cli.writeResult(whimsy[key]));
 }
 
-program.parse(process.argv);
+program.parse();
+
+export default program;

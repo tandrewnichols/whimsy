@@ -1,4 +1,4 @@
-[![Build Status](https://travis-ci.org/tandrewnichols/whimsy.png)](https://travis-ci.org/tandrewnichols/whimsy) [![downloads](http://img.shields.io/npm/dm/whimsy.svg)](https://npmjs.org/package/whimsy) [![npm](http://img.shields.io/npm/v/whimsy.svg)](https://npmjs.org/package/whimsy) [![Code Climate](https://codeclimate.com/github/tandrewnichols/whimsy/badges/gpa.svg)](https://codeclimate.com/github/tandrewnichols/whimsy) [![Test Coverage](https://codeclimate.com/github/tandrewnichols/whimsy/badges/coverage.svg)](https://codeclimate.com/github/tandrewnichols/whimsy) [![dependencies](https://david-dm.org/tandrewnichols/whimsy.png)](https://david-dm.org/tandrewnichols/whimsy) ![Size](https://img.shields.io/badge/size-315.5k-brightgreen.svg)
+[![CI](https://github.com/tandrewnichols/whimsy/actions/workflows/ci.yml/badge.svg)](https://github.com/tandrewnichols/whimsy/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/whimsy.svg)](https://npmjs.org/package/whimsy) [![downloads](https://img.shields.io/npm/dm/whimsy.svg)](https://npmjs.org/package/whimsy)
 
 # whimsy
 
@@ -6,13 +6,25 @@ Generate random words to add a touch of whimsy to your code.
 
 ## Installation
 
-`npm install --save whimsy`
+`npm install whimsy`
+
+Whimsy needs Node 20.19 or later. It's an ES module, and on those versions `require` works too:
+
+```js
+import whimsy from 'whimsy';
+// or
+const whimsy = require('whimsy');
+```
+
+Bundlers (Vite, webpack, esbuild) can use it in the browser as is.
 
 ## Summary
 
 Whimsy is a little bit like a programmatic mad lib. It will generate random words based on the part of speech you give it. But it does a lot more, including filtering the list of words (e.g. only words starting with "s" or only _reflexive_ pronouns), transforming the word selected (e.g. capitalizing and conjugating), and saving words to apply them again later.
 
-At the moment, whimsy is fairly limited. The lists of nouns, verbs, adjective, and adverbs are not very long (though the other parts of speech are relatively complete). The goal isn't really to have a complete dictionary encompassing every word in the English language so much as to provide, as the name suggests, a little _whimsy_. I'll be adding to these lists over time, but don't expect them to ever be definitive lists. If there are words you would like to see added, feel free to open an issue or a pull request (check out the [add](#add) binary command for an easy way to do this). I won't make any promises, however, about merging your words, especially anything crass. You can always [add](#add) words to your own local copy or fork this if you want words like that.
+The lists have about 370 nouns, 670 verbs, 460 adjectives, and 320 adverbs, plus fairly complete lists of pronouns, prepositions, conjunctions, interjections, and articles. The goal isn't really to have a complete dictionary encompassing every word in the English language so much as to provide, as the name suggests, a little _whimsy_, so the nouns and adjectives lean toward the funny (capybaras, timeshares, and things that are gelatinous or overcaffeinated). I'll be adding to these lists over time, but don't expect them to ever be definitive lists. If there are words you would like to see added, feel free to open an issue or a pull request (check out the [add](#add) binary command for an easy way to do this). Edgy is fine; lewd isn't. You can always [add](#add) words to your own local copy or fork this if you want words like that.
+
+Whimsy doesn't repeat a word until it has used every word in that list, so a sentence with two `{{ noun }}`s gets two different nouns.
 
 ## Usage
 
@@ -25,8 +37,9 @@ Whimsy replaces mustache style interpolation patterns with random words, e.g. `{
 The main way to use `whimsy` is to call it with a string with patterns to replace.
 
 ```js
-var whimsy = require('whimsy');
-var phrase = whimsy('The {{ noun }} will {{ verb }}');
+import whimsy from 'whimsy';
+
+const phrase = whimsy('The {{ noun }} will {{ verb }}');
 console.log(phrase); // Ex. The parody will resolve
 ```
 
@@ -68,27 +81,33 @@ The available filters are:
 * `matching(regex)` - Include only words matching `regex`.
 * `greaterThan(number)` - Include only words longer than `number` letters.
 * `lessThan(number)` - Include only words shorter than `number` letters.
-* `include(words...)` - Extra words to include in the random calculation that aren't normally in the list.
-* `exclude(words...)` - Words in the list to leave out.
+* `include(words)` - Extra words to include in the random calculation that aren't normally in the list. A word, or a list of them: `include("foo")` or `include(["foo", "bar"])`.
+* `exclude(words)` - Words in the list to leave out. A word or a list, like `include`.
 
 The available transformations are:
 
-* `pluralize()` - Pluralize the chosen word.
-* `capitalize()` - Capitalize the chosen word.
+* `pluralize()` - Pluralize the chosen word. Nouns with no plural ("mayhem", "gravy") stay as they are.
+* `capitalize()` - Capitalize the first letter of the chosen word, leaving the rest alone ("iPod" becomes "IPod").
+* `article()` - Put "a" or "an" in front of the chosen word, e.g. `{{ adjective | article }} {{ noun }}` gives "an imaginary swan."
 * `past()` - Conjugate the chosen word to the past tense. Note that this only makes sense for verbs, but there's nothing preventing you from doing this with any word. I.e. `{{ noun | past }}` wouldn't throw an error and could return something nonsensical like "gnomed" . . . which may or may not be okay (like if you're writing a [Ulysses](https://en.wikipedia.org/wiki/Ulysses_(novel))-esque novel).
-* `pastParticiple()` - Congjugate the chosen word to the past participle.
+* `pastParticiple()` - Conjugate the chosen word to the past participle.
 * `conjugate(pronoun)` - Conjugate the chosen word based on the point of view (e.g. I run/you run/he runs).
-* `saveAs(key)` - Store the word generated to use again a later, e.g. `Fast {{ noun | saveAs("a") }} is the best {{ a }}`
+* `saveAs(key)` - Store the word generated to use again later, e.g. `Fast {{ noun | saveAs("a") }} is the best {{ a }}`
 
 ##### Custom filters
 
 Additionally, you can register your own filters. For example, if you wanted to reverse the chosen word (for some bizarre reason):
 
 ```js
-whimsy.register('reverse', function(word) {
-  return word.split('').reverse().join('');
-});
+whimsy.register('reverse', (word) => word.split('').reverse().join(''));
 whimsy('{{ noun | reverse }}');
+```
+
+That registers a transformation, which gets the chosen word. To register a filter instead, which gets the whole list before a word is chosen (after any arguments from the template), pass `true` as the third argument:
+
+```js
+whimsy.register('shorterThan', (length, list) => list.filter((word) => word.length < length), true);
+whimsy('{{ noun | shorterThan(5) }}');
 ```
 
 ### 2. Via the whimsy API
@@ -110,12 +129,13 @@ whimsy.noun({ count: 2 }); // Generates an array of 2 nouns
 whimsy.pronoun('reflexive', { count: 2 });
 ```
 
-Furthermore, you can pass filters to these part-of-speech functions, as an array of objects, where each object has a `name` (the filter to apply) and optional `params` (arguments to apply to the filter function).
+Furthermore, you can pass filters to these part-of-speech functions with the `filters` option: an array of objects, where each object has a `name` (the filter to apply) and optional `params` (arguments to apply to the filter function).
 
 ```js
-whimsy.noun([{ name: 'capitalize' }]); // Generates a capitalized noun
-whimsy.noun({ count: 2 }, [{ name: 'capitalize' }]); // Generates two capitalized noun
-whimsy.noun([{ name: 'startsWith', params: ['a'] }, { name: 'capitalize' }]); // Generate a capitalized noun starting with "a"
+whimsy.noun({ filters: [{ name: 'capitalize' }] }); // Generates a capitalized noun
+whimsy.noun({ count: 2, filters: [{ name: 'capitalize' }] }); // Generates two capitalized nouns
+whimsy.noun({ filters: [{ name: 'startsWith', params: ['a'] }, { name: 'capitalize' }] }); // Generates a capitalized noun starting with "a"
+whimsy.pronoun('reflexive', { filters: [{ name: 'capitalize' }] });
 ```
 
 ##### .generate()
@@ -126,12 +146,12 @@ whimsy.noun([{ name: 'startsWith', params: ['a'] }, { name: 'capitalize' }]); //
 whimsy.generate('pronoun.reflexive');
 ```
 
-Count and filters are the same as with individual parts of speech
+It takes a count, and filters that narrow the list before a word is chosen (like `startsWith`). Transformations like `capitalize` aren't applied here; use the part-of-speech functions for those.
 
 ```js
 whimsy.generate('noun', { count: 2 }); // "count" is the only option at the moment
-whimsy.generate('verb', [{ name: 'conjugate', params: ['he'] }]); // Not all filters require "params"
-whimsy.generate('noun', { count: 4 }, [{ name: 'capitalize' }]);
+whimsy.generate('verb', [{ name: 'startsWith', params: ['s'] }]);
+whimsy.generate('noun', { count: 4 }, [{ name: 'lessThan', params: [5] }]);
 ```
 
 ##### Internal API
@@ -139,9 +159,9 @@ whimsy.generate('noun', { count: 4 }, [{ name: 'capitalize' }]);
 Additionally, all of the internal methods on whimsy are accessible, so you could do some things yourself if you wanted to. Something like:
 
 ```js
-var list = ['a', 'list', 'of', 'random', 'word'];
-var word = whimsy.get(list); // Returns a random word from a list
-var processedWord = whimsy.applyFilters(word, [{ name: 'capitalize' }, { name: 'saveAs', params: ['foo'] }]); // Runs the word through the filters supplied
+const list = ['a', 'list', 'of', 'random', 'word'];
+const word = whimsy.get(list); // Returns a random word from a list
+const processedWord = whimsy.applyFilters(word, [{ name: 'capitalize' }, { name: 'saveAs', params: ['foo'] }]); // Runs the word through the filters supplied
 ```
 
 These are all undocumented methods as they're not really intended for direct consumption, but the enterprising developer who spends some time looking at the code and the tests might find some interesting uses for them.
@@ -177,7 +197,7 @@ and
 Additionally, you can pass a count via the `--count/-c` option and filters via the `--filter/-f` option.
 
 ```bash
->> whimsy verb -c 2 -f conjugate("he")
+>> whimsy verb -c 2 -f 'conjugate("he")'
 ```
 
 ##### add
@@ -197,10 +217,6 @@ Conversely, you can remove words from the whimsy dictionary via the `remove` com
 ```bash
 >> whimsy remove noun foo bar
 ```
-
-### Browser
-
-Whimsy can be included in the browser by serving `dist/whimsy.js` or `dist/whimsy.min.js`. Then use `window.whimsy`.
 
 ## Contributing
 

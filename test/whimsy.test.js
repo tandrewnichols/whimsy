@@ -119,6 +119,10 @@ describe('whimsy(template)', () => {
       expect(whimsy('{{ noun | include("fire") | matching("^fire$") | pluralize }}')).toBe('fires');
     });
 
+    it.each(['pandemonium', 'gravy', 'shenanigans'])('pluralize leaves %s alone (no plural)', (word) => {
+      expect(whimsy(`{{ noun | matching("^${word}$") | pluralize }}`)).toBe(word);
+    });
+
     it('capitalize', () => {
       expect(whimsy('{{ noun | include("fire") | matching("^fire$") | capitalize }}')).toBe('Fire');
     });

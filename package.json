@@ -44,8 +44,8 @@
   },
   "homepage": "https://github.com/tandrewnichols/whimsy",
   "dependencies": {
-    "chalk": "^1.1.1",
-    "commander": "^2.8.1",
+    "chalk": "^6.0.1",
+    "commander": "^15.1.0",
     "conjugate": "^1.0.0",
     "indefinite": "^2.5.2",
     "lodash": "^4.18.1",

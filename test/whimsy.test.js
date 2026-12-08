@@ -69,6 +69,19 @@ describe('whimsy(template)', () => {
     expect(first).not.toBe(second);
   });
 
+  it('starts a list over once every word has been used', () => {
+    const articles = whimsy('{{ article }} {{ article }} {{ article }} {{ article }} {{ article }}').split(' ');
+
+    expect(new Set(articles.slice(0, 3)).size).toBe(3);
+    articles.forEach((word) => expect(lists.article).toContain(word));
+  });
+
+  it('never runs out, however many times it is called', () => {
+    const nouns = Array.from({ length: lists.noun.length * 3 }, () => whimsy('{{ noun }}'));
+
+    nouns.forEach((noun) => expect(lists.noun).toContain(noun));
+  });
+
   it('fills a nested list', () => {
     expect(lists.conjunction.correlative).toContain(whimsy('{{ conjunction.correlative }}'));
   });

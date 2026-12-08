@@ -8,30 +8,23 @@ Please try to adhere, as close as possible, to the style and structure already p
 
 1. Two spaces. No literal tabs.
 2. "Cuddled" elses and else ifs: e.g. `} else {`
-3. Prefer
+3. ES modules (`import`/`export`), with named exports and arrow functions:
 
     ```
-    exports.foo = function() {
+    export const foo = () => {
     ```
 
-    to
-
-    ```
-    module.exports = {
-      foo: function() {
-    ```
-
-    unless you're exporting a single a function.
+    unless you're exporting a single function, which can be the default export.
 
 4. Use spaces at the beginning and end of inline objects and arrays: `{ foo: 'bar' }` and `[ 'foo', 'bar' ]`
 5. But . . . if you have longer objects, please use line breaks like this:
 
     ```
-    var obj = {
+    const obj = {
       foo: 'bar',
       list: [
         {
-          name: baz'
+          name: 'baz'
         },
         {
           name: 'quux'
@@ -43,10 +36,10 @@ Please try to adhere, as close as possible, to the style and structure already p
     I could also be okay with the slightly more compact array-of-object format:
 
     ```
-    var obj = {
+    const obj = {
       foo: 'bar',
       list: [{
-        name: baz'
+        name: 'baz'
       }, {
         name: 'quux'
       }]
@@ -59,12 +52,13 @@ Please try to adhere, as close as possible, to the style and structure already p
 9. Use camel casing for variables. I have an inexplicable and arbitrary dislike for snake case.
 10. Use kebab case (foo-bar) for file names.
 11. Be DRY. If you find yourself reusing code, pull it out into a separate function.
-12. No coffeescript except in tests.
-13. Please comment where appropriate. When in doubt, add a comment. I'm finding more and more that things that seem self-documenting when I write them are actually semi-incomprehensible when I read them. Inline comments are fine most of the time, though jsdoc style block comments before functions are nice too.
+12. Please comment where appropriate. When in doubt, add a comment. I'm finding more and more that things that seem self-documenting when I write them are actually semi-incomprehensible when I read them. Inline comments are fine most of the time, though jsdoc style block comments before functions are nice too.
 
 ## Testing
 
-Please write tests for any added feature or bug fix. I use coffeescript for tests, with mocha and mocha-given, which has a nice, terse syntax. Tests are run with gulp. 
+Please write tests for any added feature or bug fix. Tests use [Vitest](https://vitest.dev) and live in `test/`. Run them with `npm test` (or `npm run test:watch`), and lint with `npm run lint`. Both run before every push (via husky) and in CI.
+
+If you add verbs, the tests check that each one's past tense comes out right; a verb tensify gets wrong needs an entry in `lib/past-tenses.js`. Nouns with no plural ("mayhem") go in `UNCOUNTABLE` in `lib/filters.js`.
 
 ## Commits and Git History
 

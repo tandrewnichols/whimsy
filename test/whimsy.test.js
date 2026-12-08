@@ -11,7 +11,7 @@ afterEach(() => {
 });
 
 describe('a part of speech as a function', () => {
-  describe.each(['noun', 'verb', 'adjective', 'adverb', 'preposition', 'interjection', 'article'])('.%s', (part) => {
+  describe.each([ 'noun', 'verb', 'adjective', 'adverb', 'preposition', 'interjection', 'article' ])('.%s', (part) => {
     it('picks a word from its list', () => {
       expect(lists[part]).toContain(whimsy[part]());
     });
@@ -23,16 +23,23 @@ describe('a part of speech as a function', () => {
       words.forEach((word) => expect(lists[part]).toContain(word));
     });
 
+    it('applies filters to each word with a count', () => {
+      const words = whimsy[part]({ count: 2, filters: [ { name: 'capitalize' } ] });
+
+      expect(words).toHaveLength(2);
+      words.forEach((word) => expect(lists[part]).toContain(word[0].toLowerCase() + word.slice(1)));
+    });
+
     it('applies filters', () => {
       const letter = lists[part][0][0];
-      const word = whimsy[part]({ filters: [{ name: 'capitalize' }, { name: 'startsWith', params: [letter] }] });
+      const word = whimsy[part]({ filters: [ { name: 'capitalize' }, { name: 'startsWith', params: [ letter ] } ] });
 
       expect(word[0]).toBe(letter.toUpperCase());
       expect(lists[part]).toContain(word.toLowerCase());
     });
   });
 
-  describe.each(['pronoun', 'conjunction'])('.%s (has subtypes)', (part) => {
+  describe.each([ 'pronoun', 'conjunction' ])('.%s (has subtypes)', (part) => {
     it('picks from any subtype', () => {
       expect(flat(lists[part])).toContain(whimsy[part]());
     });
@@ -49,7 +56,7 @@ describe('a part of speech as a function', () => {
   });
 
   it('applies filters to a subtype', () => {
-    const word = whimsy.pronoun('reflexive', { filters: [{ name: 'capitalize' }, { name: 'startsWith', params: ['m'] }] });
+    const word = whimsy.pronoun('reflexive', { filters: [ { name: 'capitalize' }, { name: 'startsWith', params: [ 'm' ] } ] });
 
     expect(word).toBe('Myself');
   });
@@ -57,14 +64,14 @@ describe('a part of speech as a function', () => {
 
 describe('whimsy(template)', () => {
   it('fills each slot from its list', () => {
-    const [adjective, noun] = whimsy('{{ adjective }}-{{ noun }}').split('-');
+    const [ adjective, noun ] = whimsy('{{ adjective }}-{{ noun }}').split('-');
 
     expect(lists.adjective).toContain(adjective);
     expect(lists.noun).toContain(noun);
   });
 
   it("doesn't repeat a word in one template", () => {
-    const [first, second] = whimsy('{{ noun }}-{{ noun }}').split('-');
+    const [ first, second ] = whimsy('{{ noun }}-{{ noun }}').split('-');
 
     expect(first).not.toBe(second);
   });
@@ -92,12 +99,12 @@ describe('whimsy(template)', () => {
 
   describe('pre filters narrow the list', () => {
     it.each([
-      ['startsWith("a")', (w) => w.startsWith('a')],
-      ['endsWith("t")', (w) => w.endsWith('t')],
-      ['contains("u")', (w) => w.includes('u')],
-      ['matching("[aeiou]{2,}")', (w) => /[aeiou]{2,}/.test(w)],
-      ['greaterThan(5)', (w) => w.length > 5],
-      ['lessThan(4)', (w) => w.length < 4],
+      [ 'startsWith("a")', (w) => w.startsWith('a') ],
+      [ 'endsWith("t")', (w) => w.endsWith('t') ],
+      [ 'contains("u")', (w) => w.includes('u') ],
+      [ 'matching("[aeiou]{2,}")', (w) => /[aeiou]{2,}/.test(w) ],
+      [ 'greaterThan(5)', (w) => w.length > 5 ],
+      [ 'lessThan(4)', (w) => w.length < 4 ],
     ])('%s', (filter, holds) => {
       const word = whimsy(`{{ noun | ${filter} }}`);
 
@@ -105,7 +112,7 @@ describe('whimsy(template)', () => {
       expect(holds(word)).toBe(true);
     });
 
-    it.each(['"foo"', '["foo"]'])('include(%s) adds words', (extras) => {
+    it.each([ '"foo"', '["foo"]' ])('include(%s) adds words', (extras) => {
       expect(whimsy(`{{ article | exclude(["a", "an", "the"]) | include(${extras}) }}`)).toBe('foo');
     });
 
@@ -119,7 +126,7 @@ describe('whimsy(template)', () => {
       expect(whimsy('{{ noun | include("fire") | matching("^fire$") | pluralize }}')).toBe('fires');
     });
 
-    it.each(['pandemonium', 'gravy', 'shenanigans'])('pluralize leaves %s alone (no plural)', (word) => {
+    it.each([ 'pandemonium', 'gravy', 'shenanigans' ])('pluralize leaves %s alone (no plural)', (word) => {
       expect(whimsy(`{{ noun | matching("^${word}$") | pluralize }}`)).toBe(word);
     });
 
@@ -128,24 +135,24 @@ describe('whimsy(template)', () => {
     });
 
     it.each([
-      ['past', 'finagled'],
-      ['pastParticiple', 'finagled'],
-      ['conjugate("he")', 'finagles'],
+      [ 'past', 'finagled' ],
+      [ 'pastParticiple', 'finagled' ],
+      [ 'conjugate("he")', 'finagles' ],
     ])('%s', (filter, expected) => {
       expect(whimsy(`{{ verb | matching("^finagle$") | ${filter} }}`)).toBe(expected);
     });
 
     it('saveAs reuses a word, with or without more filters', () => {
-      const [word, again, capitalized] = whimsy('{{ noun | saveAs("blah") }}|{{ blah }}|{{ blah | capitalize }}').split('|');
+      const [ word, again, capitalized ] = whimsy('{{ noun | saveAs("blah") }}|{{ blah }}|{{ blah | capitalize }}').split('|');
 
       expect(again).toBe(word);
       expect(capitalized).toBe(upperFirst(word));
     });
 
     it.each([
-      ['owl', 'an owl'],
-      ['unicorn', 'a unicorn'],
-      ['hour', 'an hour'],
+      [ 'owl', 'an owl' ],
+      [ 'unicorn', 'a unicorn' ],
+      [ 'hour', 'an hour' ],
     ])('article: %s → %s', (word, expected) => {
       expect(whimsy(`{{ noun | include("${word}") | matching("^${word}$") | article }}`)).toBe(expected);
     });

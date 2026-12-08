@@ -10,14 +10,14 @@ const readLists = () => {
   const raw = JSON.parse(fs.readFileSync(LISTS_FILE, 'utf8'));
   const split = (val) => (typeof val === 'string' ? val.split(/\s*,\s*/) : Object.values(val).flatMap(split));
 
-  return Object.fromEntries(Object.entries(raw).map(([key, val]) => [key, split(val)]));
+  return Object.fromEntries(Object.entries(raw).map(([ key, val ]) => [ key, split(val) ]));
 };
 
-const run = (...args) => execFileSync('node', [BIN, ...args], { encoding: 'utf8' }).trim();
+const run = (...args) => execFileSync('node', [ BIN, ...args ], { encoding: 'utf8' }).trim();
 const lists = readLists();
 
 describe('generating', () => {
-  describe.each(['noun', 'verb', 'adjective', 'adverb', 'preposition', 'interjection', 'article', 'pronoun', 'conjunction'])(
+  describe.each([ 'noun', 'verb', 'adjective', 'adverb', 'preposition', 'interjection', 'article', 'pronoun', 'conjunction' ])(
     '%s',
     (part) => {
       it('prints a word from its list', () => {
@@ -73,7 +73,7 @@ describe('add and remove', () => {
   it('adds words', () => {
     run('add', 'noun', 'blerg', 'foo');
 
-    expect(readLists().noun).toEqual(expect.arrayContaining(['blerg', 'foo']));
+    expect(readLists().noun).toEqual(expect.arrayContaining([ 'blerg', 'foo' ]));
   });
 
   it("doesn't add a word twice", () => {
@@ -84,10 +84,10 @@ describe('add and remove', () => {
   });
 
   it('removes words', () => {
-    const [first, second] = lists.noun;
+    const [ first, second ] = lists.noun;
     run('remove', 'noun', first, second);
 
-    expect(readLists().noun).not.toEqual(expect.arrayContaining([first]));
-    expect(readLists().noun).not.toEqual(expect.arrayContaining([second]));
+    expect(readLists().noun).not.toEqual(expect.arrayContaining([ first ]));
+    expect(readLists().noun).not.toEqual(expect.arrayContaining([ second ]));
   });
 });

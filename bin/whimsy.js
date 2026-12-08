@@ -39,7 +39,7 @@ program
   .action((type, words) => cli.remove(type, words));
 
 // One command per part of speech: `whimsy noun`, `whimsy pronoun personal`, …
-for (const [key, val] of Object.entries(lists)) {
+for (const [ key, val ] of Object.entries(lists)) {
   const command = isPlainObject(val) ? `${key} [type]` : key;
 
   program

@@ -1,7 +1,9 @@
 name: CI
 
+# Pull requests, plus master after a merge. (Branch pushes are covered by their PR.)
 on:
   push:
+    branches: [ master ]
   pull_request:
 
 jobs:

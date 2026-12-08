@@ -1,10 +1,10 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import _ from 'lodash';
+import upperFirst from 'lodash/upperFirst.js';
 import whimsy from '../lib/whimsy.js';
 import { get as getLists } from '../lib/words.js';
 
 const lists = getLists();
-const flat = (list) => _(list).values().flatten().value();
+const flat = (list) => Object.values(list).flat();
 
 afterEach(() => {
   whimsy.generated = [];
@@ -122,7 +122,11 @@ describe('whimsy(template)', () => {
       const [word, again, capitalized] = whimsy('{{ noun | saveAs("blah") }}|{{ blah }}|{{ blah | capitalize }}').split('|');
 
       expect(again).toBe(word);
-      expect(capitalized).toBe(_.capitalize(word));
+      expect(capitalized).toBe(upperFirst(word));
+    });
+
+    it('capitalize only changes the first letter', () => {
+      expect(whimsy('{{ noun | exclude(["fire"]) | include("iPod") | matching("^iPod$") | capitalize }}')).toBe('IPod');
     });
   });
 

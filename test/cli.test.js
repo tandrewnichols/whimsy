@@ -1,17 +1,16 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
-import _ from 'lodash';
 
 const BIN = new URL('../bin/whimsy.js', import.meta.url).pathname;
 const LISTS_FILE = new URL('../lib/parts-of-speech.json', import.meta.url);
 
-// Read straight from the file, since add/remove change it.
+// Read straight from the file, since add/remove change it. Lists with subtypes are flattened.
 const readLists = () => {
   const raw = JSON.parse(fs.readFileSync(LISTS_FILE, 'utf8'));
-  const split = (val) => (typeof val === 'string' ? val.split(/\s*,\s*/) : _(val).values().map(split).flatten().value());
+  const split = (val) => (typeof val === 'string' ? val.split(/\s*,\s*/) : Object.values(val).flatMap(split));
 
-  return _.mapValues(raw, split);
+  return Object.fromEntries(Object.entries(raw).map(([key, val]) => [key, split(val)]));
 };
 
 const run = (...args) => execFileSync('node', [BIN, ...args], { encoding: 'utf8' }).trim();

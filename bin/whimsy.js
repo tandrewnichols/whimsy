@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
 import program from 'commander';
-import _ from 'lodash';
-import a from 'indefinite';
+import isPlainObject from 'lodash/isPlainObject.js';
+import indefinite from 'indefinite';
 import * as cli from '../lib/cli.js';
 import whimsy from '../lib/whimsy.js';
 import { get as getLists } from '../lib/words.js';
@@ -25,22 +25,22 @@ program
   .description('Remove a word from the list of words')
   .action(cli.remove);
 
-_.each(lists, (val, key) => {
-  const command = _.isPlainObject(val) ? `${key} [type]` : key;
+for (const [key, val] of Object.entries(lists)) {
+  const command = isPlainObject(val) ? `${key} [type]` : key;
   program
     .command(command)
-    .description(`Generate ${a(key)}`)
+    .description(`Generate ${indefinite(key)}`)
     .option('-c, --count [count]', 'Generate multiple instances', Number)
     .option('-f, --filter [filter]', 'Apply a transformation to the word', cli.collectFilters)
     .action(cli.writeResult(whimsy[key]));
-});
+}
 
 // Only add this command if the arguments to the script don't match any
 // of the commands above so that this command doesn't overwrite the
 // more specific "count" options above.
 const ranAsWhimsy = process.argv[1].split('/').pop().indexOf('whimsy') > -1;
 
-if (ranAsWhimsy && _.pluck(program.commands, '_name').indexOf(process.argv[2]) === -1) {
+if (ranAsWhimsy && !program.commands.some((command) => command._name === process.argv[2])) {
   program
     .option('-c, --count [count]', 'Generate multiple instances', Number)
     .command('*')
